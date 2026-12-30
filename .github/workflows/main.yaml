@@ -37,8 +37,9 @@ jobs:
       - name: Check for Terragrunt updates
         id: tg-version
         run: |
+          set -o pipefail
           CURRENT_VERSION=$(grep -oP '(?<=TERRAGRUNT_VERSION=).*' Dockerfile)
-          LATEST_VERSION=$(curl --silent "https://api.github.com/repos/gruntwork-io/terragrunt/releases/latest" | jq -r ".tag_name" | cut -c 2-)
+          LATEST_VERSION=$(curl -fsS --retry 3 "https://api.github.com/repos/gruntwork-io/terragrunt/releases/latest" | jq -er ".tag_name" | cut -c 2-)
           if [ "$CURRENT_VERSION" != "$LATEST_VERSION" ]; then
             echo "NEW_TG_VERSION=$LATEST_VERSION" >> $GITHUB_ENV
             echo >&2 "New Terragrunt version found: $LATEST_VERSION"
